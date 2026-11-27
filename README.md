@@ -22,7 +22,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
 ![main menu / playlists](https://cdn.modrinth.com/data/cached_images/370c1c3c10e2a111fcad989dbb0e3bbe450c9bdb_0.webp)
 *Main menu / playlists (`F8`)*
 
-![playlist view](https://cdn.modrinth.com/data/cached_images/2d4087fca5ded069094cb9898c9bd6ac75bf3091_0.webp)
+![playlist view](https://cdn.modrinth.com/data/cached_images/2d4087fca5ded069094cb8985c9bd6ac75bf3091_0.webp)
 *Playlist view*
 
 ![search & add track](https://cdn.modrinth.com/data/cached_images/67f3c0b9b27081591444c3551da6bca325b89112_0.webp)
