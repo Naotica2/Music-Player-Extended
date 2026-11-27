@@ -1,10 +1,173 @@
 plugins {
-	id "net.fabricmc.fabric-loom" apply false
+	id "maven-publish"
+	id "com.gradleup.shadow"
+}
+apply plugin: findProperty('deps.loom_plugin') ?: 'net.fabricmc.fabric-loom'
+
+group = rootProject.maven_group
+version = "${rootProject.mod_version}+${stonecutter.current.version}"
+
+base {
+	archivesName = "music-player-extended-fabric"
 }
 
-ext.lavaplayerLibraries = {
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(findProperty('deps.java_version') as String ?: "25")
+	}
+	sourceCompatibility = JavaVersion.toVersion(findProperty('deps.java_version') ?: 25)
+	targetCompatibility = JavaVersion.toVersion(findProperty('deps.java_version') ?: 25)
+	withSourcesJar()
+}
+
+configurations {
+	shade
+	implementation.extendsFrom shade
+}
+
+def getLavaplayerLibraries() {
 	final def buildDir = project(":musicplayer-lavaplayer").layout.buildDirectory
 	final def libs = buildDir.dir("libs").get().asFile.canonicalPath
 	final def dependencies = buildDir.dir("dependencies").get().asFile.canonicalPath
 	return "${libs};${dependencies}"
+}
+
+loom {	
+
+	runs {
+		client {
+			runDir "run/client"
+			property "musicplayer.dev", getLavaplayerLibraries()
+			ideConfigGenerated true
+		}
+
+		server {
+			runDir "run/server"
+		}
+	}
+}
+
+evaluationDependsOn(":musicplayer-lavaplayer")
+
+afterEvaluate {
+	net.fabricmc.loom.task.LoomTasks.getIDELaunchConfigureTaskName(project).get().configure {
+		dependsOn project(":musicplayer-lavaplayer").tasks.named("assemble")
+	}
+}
+
+
+stonecutter {
+	def current = stonecutter.current.version
+}
+
+processResources {
+	inputs.property "version", project.version
+	inputs.property "minecraft_version", findProperty("deps.minecraft")
+	inputs.property "minecraft_dependency", findProperty("deps.minecraft_dependency")
+	inputs.property "java_version", findProperty("deps.java_version")
+
+	filesMatching(["fabric.mod.json", "musicplayer.mixins.json"]) {
+		expand "version": project.version,
+			   "minecraft_version": findProperty("deps.minecraft"),
+			   "minecraft_dependency": findProperty("deps.minecraft_dependency"),
+			   "java_version": findProperty("deps.java_version")
+	}
+
+	doLast {
+		def currentVersion = stonecutter.current.version
+		fileTree(dir: outputs.files.asPath, include: "**/*.json").each { File file ->
+			def json = new groovy.json.JsonSlurper().parse(file)
+
+
+			if (file.name == "musicplayer.mixins.json" && stonecutter.eval(currentVersion, ">=26.2")) {
+				if (json.client instanceof List) {
+					json.client.removeAll { it == "GuiMixin" }
+				}
+			}
+
+			file.text = groovy.json.JsonOutput.toJson(json)
+		}
+	}
+}
+
+repositories {
+	maven {
+		name = "Fabric"
+		url = "https://maven.fabricmc.net"
+	}
+	maven {
+		name = "TerraformersMC"
+		url = "https://maven.terraformersmc.com/releases"
+	}
+	maven {
+		name = "Lavalink"
+		url = "https://maven.lavalink.dev/releases"
+	}
+	maven {
+		name = "Topi Maven"
+		url = "https://maven.topi.wtf/releases"
+	}
+	maven {
+		name = "JitPack"
+		url = "https://jitpack.io"
+	}
+	mavenCentral()
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${findProperty('deps.minecraft')}"
+	if (findProperty('deps.loom_plugin') == 'net.fabricmc.fabric-loom-remap') {
+		mappings loom.officialMojangMappings()
+		implementation "net.fabricmc:sponge-mixin:0.15.3+mixin.0.8.7"
+	}
+	implementation "net.fabricmc:fabric-loader:${findProperty('deps.fabric_loader')}"
+	if (findProperty('deps.loom_plugin') == 'net.fabricmc.fabric-loom-remap') {
+		modImplementation "net.fabricmc.fabric-api:fabric-api:${findProperty('deps.fabric_api')}"
+	} else {
+		implementation "net.fabricmc.fabric-api:fabric-api:${findProperty('deps.fabric_api')}"
+	}
+
+	runtimeOnly "com.terraformersmc:modmenu:${findProperty('deps.modmenu')}"
+
+	compileOnly project(":musicplayer-lavaplayer-api")
+
+	implementation "net.harawata:appdirs:1.5.0"
+	include "net.harawata:appdirs:1.5.0"
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = (findProperty('deps.java_version') ?: 25) as Integer
+}
+
+jar {
+	dependsOn project(":musicplayer-lavaplayer-api").tasks.named("assemble")
+	dependsOn project(":musicplayer-lavaplayer").tasks.named("assemble")
+
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_${projectName}" }
+	}
+	
+	from project(":musicplayer-lavaplayer").file("src/main/resources/LICENSE-DEPENDENCIES")
+
+	doFirst {
+		from project(":musicplayer-lavaplayer-api").sourceSets.main.output
+	}
+
+	into("dependencies") {
+		final def buildDir = project(":musicplayer-lavaplayer").layout.buildDirectory
+		from buildDir.dir("libs").get().file("musicplayer-lavaplayer.jar.packed")
+		from buildDir.dir("dependencies")
+	}
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = project.base.archivesName.get()
+			from components.java
+		}
+	}
 }

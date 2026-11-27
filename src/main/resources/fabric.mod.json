@@ -1,0 +1,42 @@
+{
+	"schemaVersion": 1,
+	"id": "musicplayer",
+	"version": "${version}",
+	"name": "Music Player Extended",
+	"description": "Music Player Extended - Play YouTube, SoundCloud, Bandcamp, local files and more in-game! Extended fork with modern UI, responsive design, and enhanced features.",
+	"authors": [
+		"Naoticaa"
+	],
+	"contributors": [
+		"HyCraftHD (original Music Player)"
+	],
+	"contact": {
+		"sources": "https://github.com/Naotica2/Music-Player-Extended.git"
+	},
+	"license": "Apache-2.0",
+	"icon": "assets/musicplayer/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"info.u_team.music_player.MusicPlayerMod"
+		]
+	},
+	"mixins": [
+		"musicplayer.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.0",
+		"fabric-api": "*",
+		"minecraft": "${minecraft_dependency}",
+		"java": ">=${java_version}"
+	},
+	"recommends": {
+		"modmenu": "*"
+	},
+	"custom": {
+		"modmenu": {
+			"badges": [],
+			"update_checker": false
+		}
+	}
+}

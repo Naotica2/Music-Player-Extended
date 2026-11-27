@@ -39,8 +39,8 @@ public class AudioOutput extends Thread {
 	private final AudioFormat format;
 	private final DataLine.Info speakerInfo;
 	
-	private Mixer mixer;
-	private SourceDataLine souceLine;
+	private volatile Mixer mixer;
+	private volatile SourceDataLine souceLine;
 	
 	public AudioOutput(MusicPlayer musicPlayer) {
 		super("Audio Player");
@@ -89,7 +89,7 @@ public class AudioOutput extends Thread {
 	}
 	
 	public void setMixer(String name) {
-		if (mixer != null && mixer.getMixerInfo().getName().equals(name)) {
+		if (name != null && mixer != null && mixer.getMixerInfo().getName().equals(name)) {
 			return;
 		}
 		final Mixer oldMixer = mixer;
@@ -129,10 +129,12 @@ public class AudioOutput extends Thread {
 	}
 	
 	private void closeLine() {
-		if (souceLine != null) {
-			souceLine.flush();
-			souceLine.stop();
-			souceLine.close();
+		final SourceDataLine line = souceLine;
+		souceLine = null;
+		if (line != null) {
+			line.flush();
+			line.stop();
+			line.close();
 		}
 	}
 	

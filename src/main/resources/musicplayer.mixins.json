@@ -1,0 +1,14 @@
+{
+	"minVersion": "0.8",
+	"required": true,
+	"compatibilityLevel": "JAVA_${java_version}",
+	"refmap": "musicplayer.mixins.refmap.json",
+	"package": "info.u_team.music_player.mixin",
+	"mixins": [],
+	"client": [
+		"GuiMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

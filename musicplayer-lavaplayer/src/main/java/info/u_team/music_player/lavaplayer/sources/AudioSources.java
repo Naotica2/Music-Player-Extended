@@ -19,6 +19,14 @@ import com.sedmelluq.discord.lavaplayer.source.vimeo.VimeoAudioSourceManager;
 import com.sedmelluq.discord.lavaplayer.source.yamusic.YandexMusicAudioSourceManager;
 
 import dev.lavalink.youtube.YoutubeAudioSourceManager;
+import dev.lavalink.youtube.clients.Android;
+import dev.lavalink.youtube.clients.AndroidVr;
+import dev.lavalink.youtube.clients.ClientOptions;
+import dev.lavalink.youtube.clients.Ios;
+import dev.lavalink.youtube.clients.Music;
+import dev.lavalink.youtube.clients.Tv;
+import dev.lavalink.youtube.clients.Web;
+import dev.lavalink.youtube.clients.WebEmbedded;
 
 public class AudioSources {
 	
@@ -26,7 +34,19 @@ public class AudioSources {
 	
 	public static void registerSources(AudioPlayerManager audioPlayerManager) {
 		registerManager(audioPlayerManager, () -> {
-			final YoutubeAudioSourceManager youtube = new YoutubeAudioSourceManager();
+			final ClientOptions mediaOnly = new ClientOptions();
+			mediaOnly.setSearching(false);
+			mediaOnly.setPlaylistLoading(false);
+			final YoutubeAudioSourceManager youtube = new YoutubeAudioSourceManager(
+					true,
+					new Music(),
+					new Ios(mediaOnly),
+					new Android(mediaOnly),
+					new Web(),
+					new Tv(mediaOnly),
+					new AndroidVr(mediaOnly),
+					new WebEmbedded(mediaOnly)
+			);
 			youtube.setPlaylistPageCount(100);
 			return youtube;
 		});

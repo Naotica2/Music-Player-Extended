@@ -1,46 +1,55 @@
-# Music-Player-Extended
+<div align="center">
+  <img src="logo.png" alt="Music Player Extended" width="96" />
+  <h1>Music Player Extended</h1>
+  <p>Standalone multi-version Fabric music player mod for Minecraft <strong>1.21.11, 26.1.2, 26.2, and 26.3</strong>.</p>
+</div>
 
-### With this mod you can listen to music and manage your playlist without using external programs.
+## Overview
 
+**Music Player Extended** is a Fabric-only, standalone fork of [Music Player](https://modrinth.com/mod/music-player) by U-Team (HyCraftHD). External dependencies like `uteamcore` and `owo-lib` have been removed in favor of native Minecraft widgets, Stonecutter multi-version builds, and an updated Lavaplayer audio engine.
 
-### How to build this mod
+- **Open GUI:** Press `F8` (configurable in Controls)
+- **Audio Engine:** Powered by Lavaplayer (`YouTube`, `SoundCloud`, `Bandcamp`, `Vimeo`, `Twitch`, HTTP URLs, and local audio files/folders)
+- **Features:** Playlist & queue management, YouTube/SoundCloud search (`Add All` support), HUD music display overlay, audio output device selector, playback speed & pitch controls, and in-GUI keybind support
 
-#### Setup Eclipse
-- ``./gradlew genEclipseRuns eclipse``
-- Import project as existing workspace
+See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
-#### Setup IntelliJ IDEA
-- ``./gradlew genIntellijRuns``
-- Import as gradle project
+## Screenshots
 
-#### Build
-- ``./gradlew build``
+![ingame overlay](https://cdn.modrinth.com/data/cached_images/99105109bcf033a05c08d85aedd1fc3e571438ab.jpeg)
+*In-game overlay*
 
-### How to include this mod
+![main menu / playlists](https://cdn.modrinth.com/data/cached_images/370c1c3c10e2a111fcad989dbb0e3bbe450c9bdb_0.webp)
+*Main menu / playlists (`F8`)*
 
-- Repository: [repo.u-team.info](https://repo.u-team.info)
-- Artifact: **info.u-team:music_player-${config.forge.mcversion}:${config.musicplayer.version}** 
-- *{config.forge.mcversion}* is the minecraft version.
-- *{config.musicplayer.version}* is the musicplayer version.
+![playlist view](https://cdn.modrinth.com/data/cached_images/2d4087fca5ded069094cb9898c9bd6ac75bf3091_0.webp)
+*Playlist view*
 
-#### Using in Forge Gradle 3:
-```gradle
-repositories {
-    maven { url = "https://repo.u-team.info" }
-}
+![search & add track](https://cdn.modrinth.com/data/cached_images/67f3c0b9b27081591444c3551da6bca325b89112_0.webp)
+*Search & add track*
 
-dependencies {
-  compileOnly fg.deobf("info.u-team:music_player-${config.forge.mcversion}:${config.musicplayer.version}")
-}
+![setting menu](https://cdn.modrinth.com/data/cached_images/5de992490185be6595f3305665d6ffc08acf6252_0.webp)
+*Settings menu*
+
+## Building from Source
+
+Requires **JDK 21** (for `1.21.11`) and **JDK 25** (for `26.1.2`, `26.2`, `26.3`).
+
+```bash
+# Build all Minecraft versions
+./gradlew build
+
+# Build a specific Minecraft version
+./gradlew :26.3:build
 ```
 
-### License
+Compiled JARs are output to `versions/<mc_version>/build/libs/`.
 
-- This mod is licensed under apache 2 license. For more information see [here](LICENSE).  
-- This mod can be packed in any curseforge modpack you like.
+## License & Credits
 
-### Issues
+Licensed under the [Apache License 2.0](LICENSE).
 
-- Please report issues to the [github issues](../../issues).
-- Include your minecraft version, forge version and mod version.
-- Upload your log on [gist](https://gist.github.com) or [pastebin](https://pastebin.com) and include link in your report.
+- **Original Work:** Copyright 2017-2025 U-Team (https://u-team.info)
+- **Extended Fork:** Copyright 2026 Naoticaa
+
+Bug reports & feature requests: [GitHub Issues](https://github.com/Naotica2/Music-Player-Extended/issues)

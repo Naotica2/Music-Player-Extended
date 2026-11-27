@@ -94,6 +94,9 @@ public class MusicPlayer implements IMusicPlayer {
 			
 			private AudioFrame updateTrackPosition(AudioFrame frame) {
 				if (frame != null && !frame.isTerminator()) {
+					if (frame.getDataLength() > 0) {
+						trackManager.markAudioProduced();
+					}
 					currentTrackPosition += frame.getFormat().frameDuration() * speed.getValue();
 				}
 				return frame;

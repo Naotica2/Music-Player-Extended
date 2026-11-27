@@ -40,7 +40,7 @@ public class AudioTrackInfoImpl implements IAudioTrackInfo {
 	@Override
 	public String getFixedTitle() {
 		if (info.title == null || info.title.equals("Unknown title")) {
-			return info.uri;
+			return info.uri != null ? info.uri : "";
 		}
 		return info.title;
 	}

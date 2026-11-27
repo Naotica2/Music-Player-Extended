@@ -3,20 +3,33 @@ pluginManagement {
 		maven {
 			url = "https://maven.fabricmc.net"
 		}
+		maven {
+			url = "https://maven.kikugie.dev/releases"
+			name = "KikuGie Releases"
+		}
 		mavenCentral()
 		gradlePluginPortal()
 	}
 	plugins {
 		id "org.gradle.toolchains.foojay-resolver-convention" version "1.0.0"
-
-		id "net.fabricmc.fabric-loom" version "1.16-SNAPSHOT"
 	}
 }
 
 plugins {
 	id "org.gradle.toolchains.foojay-resolver-convention"
+	id "dev.kikugie.stonecutter" version "0.9.6"
+	id "net.fabricmc.fabric-loom" version "1.17.21" apply false
+	id "net.fabricmc.fabric-loom-remap" version "1.17.21" apply false
+	id "com.gradleup.shadow" version "8.3.6" apply false
 }
 
-rootProject.name = "Music-Player"
+stonecutter {
+	kotlinController = false
+	
+	create(rootProject) {
+		versions "1.21.11", "26.1.2", "26.2", "26.3"
+		vcsVersion = "26.1.2"
+	}
+}
 
-include("fabric", "musicplayer-lavaplayer-api", "musicplayer-lavaplayer")
+include("musicplayer-lavaplayer-api", "musicplayer-lavaplayer")
