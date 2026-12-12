@@ -31,6 +31,7 @@ import com.sedmelluq.discord.lavaplayer.format.AudioPlayerInputStream;
 import com.sedmelluq.discord.lavaplayer.player.AudioPlayer;
 
 import info.u_team.music_player.lavaplayer.MusicPlayer;
+import info.u_team.music_player.lavaplayer.api.util.AudioUtil;
 
 public class AudioOutput extends Thread {
 	
@@ -71,7 +72,10 @@ public class AudioOutput extends Thread {
 				}
 				if (!player.isPaused()) {
 					if ((chunkSize = stream.read(buffer)) >= 0) {
-						souceLine.write(buffer, 0, chunkSize);
+						final SourceDataLine line = souceLine;
+						if (line != null) {
+							line.write(buffer, 0, chunkSize);
+						}
 						if (musicPlayer.getOutputConsumer() != null) {
 							musicPlayer.getOutputConsumer().accept(Arrays.copyOf(buffer, buffer.length), chunkSize);
 						}
@@ -79,7 +83,10 @@ public class AudioOutput extends Thread {
 						throw new IllegalStateException("Audiostream ended. This should not happen.");
 					}
 				} else {
-					souceLine.drain();
+					final SourceDataLine line = souceLine;
+					if (line != null) {
+						line.drain();
+					}
 					sleep(frameDuration);
 				}
 			}
@@ -92,12 +99,18 @@ public class AudioOutput extends Thread {
 		if (name != null && mixer != null && mixer.getMixerInfo().getName().equals(name)) {
 			return;
 		}
+		// Close the current line *before* resolving the new mixer. Some backends refuse to release/close a mixer
+		// while one of its lines is still open, which used to leave the old (possibly exclusive ALSA) device busy.
+		closeLine();
 		final Mixer oldMixer = mixer;
 		mixer = findMixer(name, speakerInfo);
-		closeLine();
-		if (oldMixer != null) {
-			if (!hasLinesOpen(oldMixer)) {
-				oldMixer.close();
+		if (oldMixer != null && oldMixer != mixer) {
+			try {
+				if (!hasLinesOpen(oldMixer)) {
+					oldMixer.close();
+				}
+			} catch (final Exception ignored) {
+				// Closing a stale mixer must never break switching devices
 			}
 		}
 	}
@@ -114,27 +127,54 @@ public class AudioOutput extends Thread {
 	}
 	
 	private boolean createLine() {
-		if (mixer != null) {
-			try {
-				final SourceDataLine line = (SourceDataLine) mixer.getLine(speakerInfo);
-				final AudioDataFormat dataFormat = musicPlayer.getAudioDataFormat();
-				line.open(format, dataFormat.chunkSampleCount * dataFormat.channelCount * 2 * 5);
-				line.start();
-				souceLine = line;
-				return true;
-			} catch (final LineUnavailableException ex) {
+		if (mixer == null) {
+			return false;
+		}
+		try {
+			// Prefer the shared default mixer (routes through the system audio server on Linux) whenever one exists,
+			// so we don't grab the exclusive hardware device that Minecraft's OpenAL context is using.
+			// Raw hardware mixers are only used as a fallback through each mixer's own line.
+			if (!isDefaultMixerSelected()) {
+				final SourceDataLine defaultLine = AudioUtil.openDefaultLine(format);
+				if (defaultLine != null) {
+					souceLine = defaultLine;
+					return true;
+				}
 			}
+			final SourceDataLine line = (SourceDataLine) mixer.getLine(speakerInfo);
+			final AudioDataFormat dataFormat = musicPlayer.getAudioDataFormat();
+			line.open(format, dataFormat.chunkSampleCount * dataFormat.channelCount * 2 * 5);
+			line.start();
+			souceLine = line;
+			return true;
+		} catch (final LineUnavailableException ex) {
+			// Another process may be using our current mixer; retry on Java's default shared mixer.
+			final SourceDataLine defaultLine = AudioUtil.openDefaultLine(format);
+			if (defaultLine != null) {
+				souceLine = defaultLine;
+				return true;
+			}
+		} catch (final Exception ex) {
+			// Ignore and let the loop retry
 		}
 		return false;
+	}
+	
+	private boolean isDefaultMixerSelected() {
+		return mixer != null && AudioUtil.isDefaultAudioMixer(mixer.getMixerInfo());
 	}
 	
 	private void closeLine() {
 		final SourceDataLine line = souceLine;
 		souceLine = null;
 		if (line != null) {
-			line.flush();
-			line.stop();
-			line.close();
+			try {
+				line.flush();
+				line.stop();
+				line.close();
+			} catch (final Exception ignored) {
+				// Releasing a line must never throw and leave the audio thread stuck
+			}
 		}
 	}
 	
@@ -146,7 +186,8 @@ public class AudioOutput extends Thread {
 				if (mixerInfo.getName().equals(name)) {
 					return mixer;
 				}
-				if (defaultMixer == null) {
+				// Prefer Java's shared default mixer so we don't grab the exclusive hardware device (Linux/ALSA).
+				if (defaultMixer == null || AudioUtil.isDefaultAudioMixer(mixerInfo)) {
 					defaultMixer = mixer;
 				}
 			}

@@ -120,7 +120,9 @@ public class MusicPlayerSettingsScreen extends Screen {
 						return;
 					}
 					final String active = player.getMixer();
-					final int idx = currentDevices.indexOf(active);
+					// Fall back to the first (preferably shared default) device when the saved one no longer exists,
+					// which previously selected a stale/wrong device after an OS audio server restart.
+					final int idx = active == null ? -1 : currentDevices.indexOf(active);
 					final String next = currentDevices.get((idx + 1) % currentDevices.size());
 					player.setMixer(next);
 					settings.setMixerName(next);
@@ -140,9 +142,12 @@ public class MusicPlayerSettingsScreen extends Screen {
 	private String getCurrentDeviceLabel(IMusicPlayer player, List<String> devices) {
 		final String mixer = player.getMixer();
 		if (mixer != null && !mixer.isEmpty()) {
+			if (!devices.isEmpty() && devices.get(0).equals(mixer)) {
+				return mixer + " (default)";
+			}
 			return mixer;
 		}
-		return devices.isEmpty() ? "No Audio Device" : devices.get(0);
+		return devices.isEmpty() ? "No Audio Device" : devices.get(0) + " (default)";
 	}
 	
 	//? if <=1.21.11 {
@@ -162,7 +167,7 @@ public class MusicPlayerSettingsScreen extends Screen {
 		
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 	}
-	*///?} else {
+	*///?} else if <=26.3 {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 		guiGraphics.text(this.font, "Music Player Extended - Settings", PADDING, PADDING, 0xFFFFFF00, false);
@@ -179,7 +184,24 @@ public class MusicPlayerSettingsScreen extends Screen {
 		
 		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 	}
-	//?}
+	//?} else {
+	/*@Override
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		guiGraphics.text(this.font, "Music Player Extended - Settings", PADDING, PADDING, 0xFFFFFF00, false);
+		
+		int settingsAreaY = PADDING + HEADER_OFFSET;
+		int settingsAreaHeight = Math.max(40, this.height - settingsAreaY - PADDING - 24);
+		guiGraphics.fill(PADDING, settingsAreaY, this.width - PADDING, settingsAreaY + settingsAreaHeight, 0xAA202020);
+		
+		int currentY = settingsAreaY + 4;
+		for (String label : SETTING_LABELS) {
+			guiGraphics.text(this.font, label, PADDING + 8, currentY + 6, 0xFFFFFFFF, false);
+			currentY += ROW_HEIGHT + ROW_GAP;
+		}
+		
+		super.extractRenderState(guiGraphics);
+	}
+	*///?}
 	
 	private Button createToggleButton(int x, int y, int width, boolean initialValue, java.util.function.Consumer<Boolean> onChange) {
 		return Button.builder(

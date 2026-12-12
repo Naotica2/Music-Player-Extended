@@ -2,3 +2,38 @@ plugins {
     id "dev.kikugie.stonecutter"
 }
 stonecutter.active "26.1.2"
+
+// Collects the release jars of every Minecraft version into build/release.
+tasks.register("cleanReleaseJars", Delete) {
+	delete layout.buildDirectory.dir("release")
+}
+
+tasks.register("collectReleaseJars", Copy) {
+	dependsOn "cleanReleaseJars"
+	group = "build"
+	description = "Collects the built mod jars of every Minecraft version into build/release."
+
+	final def releaseDir = new File(rootDir, "build/release")
+
+	from("${rootDir}/versions") {
+		include "*/build/libs/*.jar"
+		exclude "**/*-sources.jar", "**/*-dev.jar", "**/*-javadoc.jar"
+	}
+	includeEmptyDirs = false
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	eachFile { details ->
+		// Flatten the versions/<mc>/build/libs/ hierarchy into a flat release directory.
+		details.relativePath = new RelativePath(true, details.name)
+	}
+	into(releaseDir)
+}
+
+tasks.register("buildAndCollect") {
+	group = "build"
+	description = "Builds every Minecraft version and collects the release jars into build/release."
+
+	// Run after 'clean' when requested together, and depend on every version node's build.
+	mustRunAfter subprojects.collect { "${it.path}:clean" }
+	dependsOn subprojects.collect { "${it.path}:build" }
+	finalizedBy "collectReleaseJars"
+}

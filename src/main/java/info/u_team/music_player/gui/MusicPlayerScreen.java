@@ -200,7 +200,7 @@ public class MusicPlayerScreen extends Screen {
 		
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 	}
-	*///?} else {
+	*///?} else if <=26.3 {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 		final int padding = 20;
@@ -237,7 +237,44 @@ public class MusicPlayerScreen extends Screen {
 		
 		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 	}
-	//?}
+	//?} else {
+	/*@Override
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		final int padding = 20;
+		final int contentWidth = this.width - padding * 2;
+		
+		guiGraphics.text(this.font, "Music Player Extended", padding, padding, 0xFFFFFF00, false);
+		guiGraphics.fill(padding, padding + 12, padding + contentWidth, padding + 14, 0xFFFFFFFF);
+		
+		int sepY = padding + 16 + controlsBar.getHeight() + 2;
+		guiGraphics.fill(padding, sepY, padding + contentWidth, sepY + 2, 0xFFFFFFFF);
+		guiGraphics.fill(padding, listAreaY, padding + contentWidth, listAreaY + listAreaHeight, 0xAA202020);
+		
+		final Playlists playlists = MusicPlayerManager.getPlaylistManager().getPlaylists();
+		final Playlist playing = playlists.getPlaying();
+		for (int i = 0; i < playlists.size(); i++) {
+			final Playlist playlist = playlists.get(i);
+			final int entryY = listAreaY + 2 + (i * (ENTRY_HEIGHT + ENTRY_GAP)) - scrollOffset;
+			
+			if (entryY + ENTRY_HEIGHT < listAreaY || entryY > listAreaY + listAreaHeight) {
+				continue;
+			}
+			
+			final boolean isPlaying = playlist == playing;
+			guiGraphics.fill(padding + 2, entryY, padding + contentWidth - 2, entryY + ENTRY_HEIGHT, isPlaying ? 0xCC335533 : 0xCC404040);
+			
+			String rawName = playlist.getName() != null && !playlist.getName().isEmpty() ? playlist.getName() : "No name";
+			String name = GuiTrackUtils.trimToWith(rawName, Math.max(40, contentWidth - 96));
+			guiGraphics.text(this.font, name, padding + 6, entryY + 4, isPlaying ? 0xFF80FF80 : 0xFFFFFFFF, false);
+			
+			String count = "(" + playlist.getEntrySize() + " " +
+					(playlist.getEntrySize() == 1 ? "Entry" : "Entries") + ")";
+			guiGraphics.text(this.font, count, padding + 6, entryY + 16, 0xFFAAAAAA, false);
+		}
+		
+		super.extractRenderState(guiGraphics);
+	}
+	*///?}
 	
 	@Override
 	public boolean keyPressed(KeyEvent keyEvent) {

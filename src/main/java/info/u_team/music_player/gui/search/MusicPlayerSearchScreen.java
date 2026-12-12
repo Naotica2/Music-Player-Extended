@@ -459,7 +459,7 @@ public class MusicPlayerSearchScreen extends Screen {
 		
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 	}
-	*///?} else {
+	*///?} else if <=26.3 {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 		final int padding = 20;
@@ -499,7 +499,47 @@ public class MusicPlayerSearchScreen extends Screen {
 		
 		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 	}
-	//?}
+	//?} else {
+	/*@Override
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		final int padding = 20;
+		final int contentWidth = this.width - padding * 2;
+		
+		guiGraphics.text(this.font, "Add New Tracks", padding, padding, 0xFFFFFF00, false);
+		
+		int urlLabelY = padding + 18 + controlsBar.getHeight() + 6;
+		guiGraphics.text(this.font, "Enter URL to track:", padding, urlLabelY + 5, 0xFFFFFFFF, false);
+		
+		int searchLabelY = urlLabelY + 26 + 26;
+		guiGraphics.text(this.font, "Search:", padding, searchLabelY + 5, 0xFFFFFFFF, false);
+		
+		guiGraphics.fill(padding, listAreaY, padding + contentWidth, listAreaY + listAreaHeight, 0xAA202020);
+		
+		if (!statusMessage.isEmpty()) {
+			guiGraphics.text(this.font, GuiTrackUtils.trimToWith(statusMessage, contentWidth - 8), padding + 4, listAreaY + 4, statusColor, false);
+		}
+		
+		final int maxTitleWidth = Math.max(40, contentWidth - 56);
+		for (int i = 0; i < searchResults.size(); i++) {
+			final SearchResultEntry entry = searchResults.get(i);
+			final int entryY = listAreaY + 2 + (i * (ENTRY_HEIGHT + ENTRY_GAP)) - scrollOffset;
+			
+			if (entryY + ENTRY_HEIGHT < listAreaY || entryY > listAreaY + listAreaHeight) {
+				continue;
+			}
+			
+			guiGraphics.fill(padding + 2, entryY, padding + contentWidth - 2, entryY + ENTRY_HEIGHT, 0xCC404040);
+			
+			String title = GuiTrackUtils.trimToWith(entry.track.getInfo().getFixedTitle(), maxTitleWidth);
+			guiGraphics.text(this.font, title, padding + 6, entryY + 3, 0xFFFFFFFF, false);
+			
+			String duration = GuiTrackUtils.getFormattedDuration(entry.track);
+			guiGraphics.text(this.font, duration, padding + 6, entryY + 14, 0xFFFFFF00, false);
+		}
+		
+		super.extractRenderState(guiGraphics);
+	}
+	*///?}
 	
 	@Override
 	public boolean keyPressed(KeyEvent keyEvent) {

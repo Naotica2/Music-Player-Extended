@@ -53,7 +53,7 @@ public class TextureButton extends Button {
 		
 		guiGraphics.pose().popMatrix();
 	}
-	*///?} else {
+	*///?} else if <=26.3 {
 	@Override
 	public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 		if (isHoveredOrFocused()) {
@@ -77,5 +77,29 @@ public class TextureButton extends Button {
 		
 		guiGraphics.pose().popMatrix();
 	}
-	//?}
+	//?} else {
+	/*@Override
+	protected void extractContents(GuiGraphicsExtractor guiGraphics) {
+		if (isHovered() || isFocused()) {
+			guiGraphics.fill(getX() - 1, getY() - 1, getX() + getWidth() + 1, getY() + getHeight() + 1, 0x44FFFFFF);
+		}
+		int texX = getX() + (getWidth() - 16) / 2;
+		int texY = getY() + (getHeight() - 16) / 2;
+		
+		guiGraphics.pose().pushMatrix();
+		guiGraphics.pose().translate(texX, texY);
+		float scaleX = 16f / textureWidth;
+		float scaleY = 16f / textureHeight;
+		guiGraphics.pose().scale(scaleX, scaleY);
+		
+		guiGraphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture,
+				0, 0,
+				0f, 0f,
+				textureWidth, textureHeight,
+				textureWidth, textureHeight
+		);
+		
+		guiGraphics.pose().popMatrix();
+	}
+	*///?}
 }

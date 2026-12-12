@@ -130,7 +130,7 @@ public class MusicPlayerEvents {
 			}
 		}
 	}
-	*///?} else {
+	*///?} elif <=26.3 {
 	public static void onRenderGameOverlay(GuiGraphicsExtractor guiGraphics, DeltaTracker partialTick) {
 		final Minecraft mc = Minecraft.getInstance();
 		if (ScreenUtil.getCurrentScreen(mc) == null) {
@@ -161,6 +161,57 @@ public class MusicPlayerEvents {
 	}
 	//?}
 	
+	//? if >=26.4 {
+	/*public static void onRenderGameOverlay(GuiGraphicsExtractor guiGraphics) {
+		final Minecraft mc = Minecraft.getInstance();
+		if (ScreenUtil.getCurrentScreen(mc) == null) {
+			if (settingsManager.getSettings().isShowIngameOverlay()) {
+				final IngameOverlayPosition position = settingsManager.getSettings().getIngameOverlayPosition();
+				
+				if (overlayRender == null) {
+					overlayRender = new RenderOverlayMusicDisplay();
+				}
+				
+				final Window window = mc.getWindow();
+				final int screenWidth = window.getGuiScaledWidth();
+				final int screenHeight = window.getGuiScaledHeight();
+				
+				final int height = overlayRender.getHeight();
+				final int width = overlayRender.getWidth();
+				
+				final int x = position.isLeft() ? 3 : screenWidth - 3 - width;
+				final int y = position.isUp() ? 3 : screenHeight - 3 - height;
+				
+				final org.joml.Matrix3x2fStack poseStack = guiGraphics.pose();
+				poseStack.pushMatrix();
+				poseStack.translate(x, y);
+				overlayRender.extractRenderState(guiGraphics);
+				poseStack.popMatrix();
+			}
+		}
+	}
+	*///?}
+	
+	//? if <=1.21.11 {
+	/*private static void addScreenControlsOverlay(Screen screen, PlaybackControls controls) {
+		ScreenEvents.afterRender(screen).register((s, guiGraphics, mouseX, mouseY, tickDelta) -> {
+			controls.render(guiGraphics, mouseX, mouseY, tickDelta);
+		});
+	}
+	*///?} elif <=26.3 {
+	private static void addScreenControlsOverlay(Screen screen, PlaybackControls controls) {
+		ScreenEvents.afterExtract(screen).register((s, guiGraphics, mouseX, mouseY, tickDelta) -> {
+			controls.extractRenderState(guiGraphics, mouseX, mouseY, tickDelta);
+		});
+	}
+	//?} else {
+	/*private static void addScreenControlsOverlay(Screen screen, PlaybackControls controls) {
+		ScreenEvents.afterExtract(screen).register((s, guiGraphics) -> {
+			controls.extractRenderState(guiGraphics);
+		});
+	}
+	*///?}
+	
 	public static void register() {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> onKeyInput());
 		
@@ -174,24 +225,22 @@ public class MusicPlayerEvents {
 				final List<GuiEventListener> list = (List<GuiEventListener>) screen.children();
 				list.add(controls);
 				
-				//? if <=1.21.11 {
-				/*ScreenEvents.afterRender(screen).register((s, guiGraphics, mouseX, mouseY, tickDelta) -> {
-					controls.render(guiGraphics, mouseX, mouseY, tickDelta);
-				});
-				*///?} else {
-				ScreenEvents.afterExtract(screen).register((s, guiGraphics, mouseX, mouseY, tickDelta) -> {
-					controls.extractRenderState(guiGraphics, mouseX, mouseY, tickDelta);
-				});
-				//?}
+				addScreenControlsOverlay(screen, controls);
 				
 				ScreenEvents.afterTick(screen).register(s -> controls.tick());
 			}
 		});
 		
-		//? if >=26.2 {
+		//? if >=26.2 && <26.4 {
 		/*net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
 			net.minecraft.resources.Identifier.fromNamespaceAndPath("musicplayer", "overlay"),
-			(graphics, partialTick) -> onRenderGameOverlay(graphics, partialTick)
+			(state, partialTick) -> onRenderGameOverlay(state, partialTick)
+		);
+		*///?}
+		//? if >=26.4 {
+		/*net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
+			net.minecraft.resources.Identifier.fromNamespaceAndPath("musicplayer", "overlay"),
+			state -> onRenderGameOverlay(state)
 		);
 		*///?}
 	}

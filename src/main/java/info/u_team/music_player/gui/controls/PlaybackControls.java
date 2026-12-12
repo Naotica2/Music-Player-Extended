@@ -239,7 +239,7 @@ public class PlaybackControls extends AbstractContainerEventHandler implements R
 			renderable.render(guiGraphics, mouseX, mouseY, partialTick);
 		}
 	}
-	*///?} else {
+	*///?} else if <=26.3 {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 		guiGraphics.fill(x, y, x + width, y + height, 0xDD333333);
@@ -267,7 +267,35 @@ public class PlaybackControls extends AbstractContainerEventHandler implements R
 			renderable.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 		}
 	}
-	//?}
+	//?} else {
+	/*@Override
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		guiGraphics.fill(x, y, x + width, y + height, 0xDD333333);
+		
+		final var font = Minecraft.getInstance().font;
+		int infoX = x + 4;
+		int infoY = y + (height / 2) - 10;
+		
+		if (!cachedTitle.isEmpty()) {
+			guiGraphics.text(font, cachedTitle, infoX, infoY, 0xFFFFFF00, false);
+		}
+		if (!cachedAuthor.isEmpty()) {
+			guiGraphics.text(font, cachedAuthor, infoX, infoY + 12, 0xFFFFD86D, false);
+		}
+		if (shuffleActive && shuffleButton != null) {
+			guiGraphics.fill(shuffleButton.getX(), shuffleButton.getY() + shuffleButton.getHeight() + 1,
+					shuffleButton.getX() + shuffleButton.getWidth(), shuffleButton.getY() + shuffleButton.getHeight() + 3, 0xFF55FF55);
+		}
+		if (currentRepeat != Repeat.NO && repeatButton != null) {
+			guiGraphics.fill(repeatButton.getX(), repeatButton.getY() + repeatButton.getHeight() + 1,
+					repeatButton.getX() + repeatButton.getWidth(), repeatButton.getY() + repeatButton.getHeight() + 3, 0xFF55FF55);
+		}
+		
+		for (Renderable renderable : renderables) {
+			renderable.extractRenderState(guiGraphics);
+		}
+	}
+	*///?}
 	
 	@Override
 	public List<? extends GuiEventListener> children() {
@@ -303,10 +331,19 @@ public class PlaybackControls extends AbstractContainerEventHandler implements R
 		buildControls();
 	}
 	
+	//? if <=26.3 {
 	@Override
 	public NarrationPriority narrationPriority() {
 		return NarrationPriority.NONE;
 	}
+	//?} else {
+	/*//? if >=26.4 {
+	@Override
+	public NarrationPriority narrationPriority(net.minecraft.client.gui.narration.NarrationTrigger trigger) {
+		return NarrationPriority.NONE;
+	}
+	//?}
+	*///?}
 	
 	@Override
 	public void updateNarration(NarrationElementOutput output) {

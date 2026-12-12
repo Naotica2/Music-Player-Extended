@@ -218,7 +218,7 @@ public class MusicPlayerPlaylistScreen extends Screen {
 		
 		super.render(guiGraphics, mouseX, mouseY, partialTick);
 	}
-	*///?} else {
+	*///?} else if <=26.3 {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 		final int padding = 20;
@@ -261,7 +261,50 @@ public class MusicPlayerPlaylistScreen extends Screen {
 		
 		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 	}
-	//?}
+	//?} else {
+	/*@Override
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		final int padding = 20;
+		final int contentWidth = this.width - padding * 2;
+		
+		String headerText = "Playlist: " + (playlist.getName() != null ? playlist.getName() : "Unnamed");
+		guiGraphics.text(this.font, GuiTrackUtils.trimToWith(headerText, contentWidth), padding, padding, 0xFFFFFF00, false);
+		
+		guiGraphics.fill(padding, listAreaY, padding + contentWidth, listAreaY + listAreaHeight, 0xAA202020);
+		
+		final Collection<LoadedTracks> loadedTracks = playlist.getLoadedTracks();
+		
+		if (!playlist.isLoaded()) {
+			guiGraphics.text(this.font, "Loading tracks...", padding + 4, listAreaY + 4, 0xFFFFFF00, false);
+		} else if (loadedTracks.isEmpty()) {
+			guiGraphics.text(this.font, "No tracks in this playlist", padding + 4, listAreaY + 4, 0xFFFFFFFF, false);
+		} else {
+			final int maxTextWidth = Math.max(40, contentWidth - 104);
+			int index = 0;
+			for (LoadedTracks loaded : loadedTracks) {
+				final int entryY = listAreaY + 2 + (index * (ENTRY_HEIGHT + ENTRY_GAP)) - scrollOffset;
+				index++;
+				
+				if (entryY + ENTRY_HEIGHT < listAreaY || entryY > listAreaY + listAreaHeight) {
+					continue;
+				}
+				
+				final boolean playing = isEntryPlaying(loaded);
+				guiGraphics.fill(padding + 2, entryY, padding + contentWidth - 2, entryY + ENTRY_HEIGHT, playing ? 0xCC335533 : 0xCC404040);
+				
+				if (loaded.hasError()) {
+					String err = GuiTrackUtils.trimToWith("Error: " + loaded.getErrorMessage(), maxTextWidth);
+					guiGraphics.text(this.font, err, padding + 6, entryY + 8, 0xFFFF5555, false);
+				} else {
+					String title = GuiTrackUtils.trimToWith(loaded.getTitle() != null ? loaded.getTitle() : "Unknown", maxTextWidth);
+					guiGraphics.text(this.font, title, padding + 6, entryY + 8, playing ? 0xFF80FF80 : 0xFFFFFFFF, false);
+				}
+			}
+		}
+		
+		super.extractRenderState(guiGraphics);
+	}
+	*///?}
 	
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {

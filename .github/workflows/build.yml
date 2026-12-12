@@ -24,5 +24,23 @@ jobs:
       - name: make gradle wrapper executable
         if: ${{ runner.os != 'Windows' }}
         run: chmod +x ./gradlew
+      # Fabric Loom 1.19 requires Gradle itself to run on Java 25.
+      # The Gradle toolchains still pick JDK 21 for the 1.21.11 node and JDK 25 for the 26.x nodes.
       - name: build
-        run: ./gradlew build --no-daemon -Dorg.gradle.jvmargs=-Xmx4G
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_25_X64 }}
+        run: ./gradlew buildAndCollect --no-daemon -Dorg.gradle.jvmargs=-Xmx4G
+      - name: upload jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: music-player-extended-jars
+          path: build/release/*.jar
+          if-no-files-found: error
+          retention-days: 14
+      - name: upload single 26.2 jar (for issue testers)
+        uses: actions/upload-artifact@v4
+        with:
+          name: music-player-extended-26.2
+          path: build/release/music-player-extended-fabric-*+26.2.jar
+          if-no-files-found: error
+          retention-days: 14
