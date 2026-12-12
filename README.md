@@ -55,23 +55,6 @@ Compiled JARs are output to `versions/<mc_version>/build/libs/` and collected in
 > The project uses **Fabric Loom 1.19.7** and the **Gradle 9.9.4** wrapper — older Loom versions crash on 26.4
 > (`NumberFormatException: For input string: "3-mojang"` from the LWJGL 3.4 metadata), and Loom 1.19 requires Gradle 9.8+.
 
-### Dev builds for testers
-
-Kamu **tidak perlu** bikin build terpisah. Semua JAR hasil `buildAndCollect` sudah ada di `build/release/`.
-
-1. `git push` ke repo → workflow **`build`** jalan otomatis dan meng-upload artifact:
-   - `music-player-extended-jars` → semua 5 versi
-   - `music-player-extended-26.2` → 1 file untuk tester issue (contoh)
-2. Buka tab **Actions → run terakhir → Artifacts**, unduh JAR yang dibutuhkan, lalu kirim ke tester (atau tempel link).
-3. Untuk "rilis dev" yang permanen: jalankan workflow **`release`** lewat **Run workflow** (manual). Secara default hasilnya dibuat sebagai **pre-release** (`Dev build <sha>`), jadi aman untuk tester.
-
-### Releasing
-
-Push a tag (e.g. `git tag v1.3.0 && git push origin v1.3.0`) or run the **release** workflow manually (`workflow_dispatch`).
-The workflow builds every Minecraft version, uploads a `music-player-extended-release` artifact and — on tag pushes — attaches the JARs to a GitHub Release.
-
-> Tag `v*` = Release penuh. Manual dispatch = pre-release/dev build (bisa dimatikan lewat opsi `prerelease`).
-> Disarankan: publish ke Modrinth sebagai **Beta** dulu sampai fix dikonfirmasi, baru naikkan ke **Release**.
 
 ## License & Credits
 
