@@ -6,15 +6,7 @@
 - Fixed `GuiMixin` / `GuiGraphicsExtractor` overlay injection on 26.4 (`musicplayer.mixins.json` strips the mixin for `>=26.2`)
 - Updated Fabric Loom to `1.19.7` (fixes the LWJGL `3.4.x-…-mojang` version parse crash on 26.4) and the Gradle wrapper to `9.9.4`
 - Added release pipeline: `./gradlew buildAndCollect` collects every version JAR into `build/release/`, and the `release` GitHub Actions workflow publishes them on tag push / manual dispatch
-
-### Audio (Linux / PipeWire / PulseAudio)
-- Fixed the audio device conflict reported in [#2](https://github.com/Naotica2/Music-Player-Extended/issues/2): Lavaplayer's Java Sound output picked the **first available mixer**, which on Linux is a raw ALSA `DirectAudioDevice` (`plughw:CARD=...`). That made the mod grab the exclusive hardware device and mute Minecraft's own OpenAL output.
-  - The default shared mixer ("Direct Audio Device" from *Sun*/*Oracle*, routed through the OS audio server) is now preferred, with automatic fallback when a line cannot be opened.
-  - `AudioUtil` now lists the shared default mixer first in the device selector (`... (default)`).
-  - Switching devices closes the previous line before resolving the new mixer, so the old device is released instead of staying busy.
-  - The audio thread no longer dead-ends if the line is closed mid-write / `drain()`.
-  - A saved device that no longer exists falls back to the default device instead of selecting a wrong one.
-
+- Fixed the Linux audio device conflict ([#2](https://github.com/Naotica2/Music-Player-Extended/issues/2)): Lavaplayer opened the first Java Sound mixer, which on Linux is a raw ALSA device that blocks Minecraft's own audio output. The shared default mixer is now preferred, the device selector lists it first, and switching devices releases the previous one.
 
 ## v1.2.0
 - Added Minecraft 26.3 support (Java 25, `Blaze3D` URI/path helpers, `InputConstants.Type.KEYBOARD`, removed `org.lwjgl.glfw`)

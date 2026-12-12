@@ -99,8 +99,6 @@ public class AudioOutput extends Thread {
 		if (name != null && mixer != null && mixer.getMixerInfo().getName().equals(name)) {
 			return;
 		}
-		// Close the current line *before* resolving the new mixer. Some backends refuse to release/close a mixer
-		// while one of its lines is still open, which used to leave the old (possibly exclusive ALSA) device busy.
 		closeLine();
 		final Mixer oldMixer = mixer;
 		mixer = findMixer(name, speakerInfo);
@@ -110,7 +108,6 @@ public class AudioOutput extends Thread {
 					oldMixer.close();
 				}
 			} catch (final Exception ignored) {
-				// Closing a stale mixer must never break switching devices
 			}
 		}
 	}
@@ -131,9 +128,7 @@ public class AudioOutput extends Thread {
 			return false;
 		}
 		try {
-			// Prefer the shared default mixer (routes through the system audio server on Linux) whenever one exists,
-			// so we don't grab the exclusive hardware device that Minecraft's OpenAL context is using.
-			// Raw hardware mixers are only used as a fallback through each mixer's own line.
+			// The shared default mixer goes through the OS audio server; raw hardware mixers grab the device Minecraft uses.
 			if (!isDefaultMixerSelected()) {
 				final SourceDataLine defaultLine = AudioUtil.openDefaultLine(format);
 				if (defaultLine != null) {
@@ -148,14 +143,12 @@ public class AudioOutput extends Thread {
 			souceLine = line;
 			return true;
 		} catch (final LineUnavailableException ex) {
-			// Another process may be using our current mixer; retry on Java's default shared mixer.
 			final SourceDataLine defaultLine = AudioUtil.openDefaultLine(format);
 			if (defaultLine != null) {
 				souceLine = defaultLine;
 				return true;
 			}
 		} catch (final Exception ex) {
-			// Ignore and let the loop retry
 		}
 		return false;
 	}
@@ -173,7 +166,6 @@ public class AudioOutput extends Thread {
 				line.stop();
 				line.close();
 			} catch (final Exception ignored) {
-				// Releasing a line must never throw and leave the audio thread stuck
 			}
 		}
 	}
@@ -186,7 +178,7 @@ public class AudioOutput extends Thread {
 				if (mixerInfo.getName().equals(name)) {
 					return mixer;
 				}
-				// Prefer Java's shared default mixer so we don't grab the exclusive hardware device (Linux/ALSA).
+				// Prefer the shared default mixer, never the exclusive hardware device.
 				if (defaultMixer == null || AudioUtil.isDefaultAudioMixer(mixerInfo)) {
 					defaultMixer = mixer;
 				}

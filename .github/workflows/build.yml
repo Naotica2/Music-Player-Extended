@@ -25,7 +25,6 @@ jobs:
         if: ${{ runner.os != 'Windows' }}
         run: chmod +x ./gradlew
       # Fabric Loom 1.19 requires Gradle itself to run on Java 25.
-      # The Gradle toolchains still pick JDK 21 for the 1.21.11 node and JDK 25 for the 26.x nodes.
       - name: build
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_25_X64 }}

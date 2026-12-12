@@ -120,8 +120,7 @@ public class MusicPlayerSettingsScreen extends Screen {
 						return;
 					}
 					final String active = player.getMixer();
-					// Fall back to the first (preferably shared default) device when the saved one no longer exists,
-					// which previously selected a stale/wrong device after an OS audio server restart.
+					// Unknown saved device (e.g. removed one) starts from the first/default device.
 					final int idx = active == null ? -1 : currentDevices.indexOf(active);
 					final String next = currentDevices.get((idx + 1) % currentDevices.size());
 					player.setMixer(next);
