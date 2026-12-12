@@ -101,7 +101,7 @@ public class AudioOutput extends Thread {
 		}
 		closeLine();
 		final Mixer oldMixer = mixer;
-		mixer = findMixer(name, speakerInfo);
+		mixer = AudioUtil.findMixer(name, speakerInfo);
 		if (oldMixer != null && oldMixer != mixer) {
 			try {
 				if (!hasLinesOpen(oldMixer)) {
@@ -113,10 +113,7 @@ public class AudioOutput extends Thread {
 	}
 	
 	public String getMixer() {
-		if (mixer == null) {
-			return null;
-		}
-		return mixer.getMixerInfo().getName();
+		return mixer == null ? AudioUtil.DEFAULT_AUDIO_MIXER_NAME : mixer.getMixerInfo().getName();
 	}
 	
 	public DataLine.Info getSpeakerInfo() {
@@ -125,17 +122,10 @@ public class AudioOutput extends Thread {
 	
 	private boolean createLine() {
 		if (mixer == null) {
-			return false;
+			souceLine = AudioUtil.openDefaultLine(format);
+			return souceLine != null;
 		}
 		try {
-			// The shared default mixer goes through the OS audio server; raw hardware mixers grab the device Minecraft uses.
-			if (!isDefaultMixerSelected()) {
-				final SourceDataLine defaultLine = AudioUtil.openDefaultLine(format);
-				if (defaultLine != null) {
-					souceLine = defaultLine;
-					return true;
-				}
-			}
 			final SourceDataLine line = (SourceDataLine) mixer.getLine(speakerInfo);
 			final AudioDataFormat dataFormat = musicPlayer.getAudioDataFormat();
 			line.open(format, dataFormat.chunkSampleCount * dataFormat.channelCount * 2 * 5);
@@ -143,18 +133,11 @@ public class AudioOutput extends Thread {
 			souceLine = line;
 			return true;
 		} catch (final LineUnavailableException ex) {
-			final SourceDataLine defaultLine = AudioUtil.openDefaultLine(format);
-			if (defaultLine != null) {
-				souceLine = defaultLine;
-				return true;
-			}
+			souceLine = AudioUtil.openDefaultLine(format);
+			return souceLine != null;
 		} catch (final Exception ex) {
+			return false;
 		}
-		return false;
-	}
-	
-	private boolean isDefaultMixerSelected() {
-		return mixer != null && AudioUtil.isDefaultAudioMixer(mixer.getMixerInfo());
 	}
 	
 	private void closeLine() {
@@ -168,23 +151,6 @@ public class AudioOutput extends Thread {
 			} catch (final Exception ignored) {
 			}
 		}
-	}
-	
-	private Mixer findMixer(String name, Line.Info lineInfo) {
-		Mixer defaultMixer = null;
-		for (final Mixer.Info mixerInfo : AudioSystem.getMixerInfo()) {
-			final Mixer mixer = AudioSystem.getMixer(mixerInfo);
-			if (mixer.isLineSupported(lineInfo)) {
-				if (mixerInfo.getName().equals(name)) {
-					return mixer;
-				}
-				// Prefer the shared default mixer, never the exclusive hardware device.
-				if (defaultMixer == null || AudioUtil.isDefaultAudioMixer(mixerInfo)) {
-					defaultMixer = mixer;
-				}
-			}
-		}
-		return defaultMixer;
 	}
 	
 	public static boolean hasLinesOpen(Mixer mixer) {

@@ -12,30 +12,12 @@ import javax.sound.sampled.SourceDataLine;
 
 public class AudioUtil {
 	
-	public static final String DEFAULT_AUDIO_MIXER_VENDOR = "Sun";
-	public static final String DEFAULT_AUDIO_MIXER_DESCRIPTION = "Direct Audio Device";
+	public static final String DEFAULT_AUDIO_MIXER_NAME = "Default";
 	
 	/**
-	 * @return an opened and started line from Java Sound's shared default mixer, or {@code null} if unavailable
+	 * @return the shared Java Sound line, which is routed through the OS audio server where one is available
 	 */
 	public static SourceDataLine openDefaultLine(AudioFormat format) {
-		final DataLine.Info lineInfo = new DataLine.Info(SourceDataLine.class, format);
-		for (final Mixer.Info mixerInfo : AudioSystem.getMixerInfo()) {
-			if (!isDefaultAudioMixer(mixerInfo)) {
-				continue;
-			}
-			final Mixer mixer = AudioSystem.getMixer(mixerInfo);
-			if (!mixer.isLineSupported(lineInfo)) {
-				continue;
-			}
-			try {
-				final SourceDataLine line = (SourceDataLine) mixer.getLine(lineInfo);
-				line.open(format);
-				line.start();
-				return line;
-			} catch (final Exception ignored) {
-			}
-		}
 		try {
 			final SourceDataLine line = AudioSystem.getSourceDataLine(format);
 			line.open(format);
@@ -47,41 +29,62 @@ public class AudioUtil {
 	}
 	
 	/**
-	 * @return {@code true} if the mixer is Java Sound's shared default unmixer
+	 * @return {@code true} if the mixer is a shared Java Sound device rather than a raw hardware device
 	 */
-	public static boolean isDefaultAudioMixer(Mixer.Info mixerInfo) {
-		if (mixerInfo == null) {
-			return false;
-		}
-		final String vendor = mixerInfo.getVendor();
-		final String description = mixerInfo.getDescription();
-		final boolean genericVendor = vendor != null && (vendor.startsWith("Sun") || vendor.startsWith("Oracle"));
-		final boolean genericDescription = description != null && description.startsWith(DEFAULT_AUDIO_MIXER_DESCRIPTION);
-		return genericVendor && genericDescription;
+	public static boolean isSharedMixer(Mixer mixer) {
+		return mixer != null && mixer.getClass().getName().startsWith("com.sun.media.sound.");
 	}
 	
 	/**
-	 * @return playable mixer names, with the shared default mixer first
+	 * @return playable mixer names, with the shared default device first under {@link #DEFAULT_AUDIO_MIXER_NAME}
 	 */
 	public static List<String> findAudioDevices(Line.Info lineInfo) {
 		final List<String> list = new ArrayList<>();
-		String defaultName = null;
+		if (supportsDefault(lineInfo)) {
+			list.add(DEFAULT_AUDIO_MIXER_NAME);
+		}
 		for (final Mixer.Info mixerInfo : AudioSystem.getMixerInfo()) {
 			final Mixer mixer = AudioSystem.getMixer(mixerInfo);
-			if (mixer.isLineSupported(lineInfo)) {
-				if (isDefaultAudioMixer(mixerInfo)) {
-					if (defaultName == null) {
-						defaultName = mixerInfo.getName();
-					}
-				} else {
-					list.add(mixerInfo.getName());
-				}
+			if (mixer.isLineSupported(lineInfo) && !isSharedMixer(mixer)) {
+				list.add(mixerInfo.getName());
 			}
 		}
-		if (defaultName != null) {
-			list.add(0, defaultName);
-		}
 		return list;
+	}
+	
+	/**
+	 * @return the mixer bound to a name from {@link #findAudioDevices(Line.Info)}
+	 */
+	public static Mixer findMixer(String name, Line.Info lineInfo) {
+		if (DEFAULT_AUDIO_MIXER_NAME.equals(name)) {
+			return null;
+		}
+		Mixer fallback = null;
+		for (final Mixer.Info mixerInfo : AudioSystem.getMixerInfo()) {
+			final Mixer mixer = AudioSystem.getMixer(mixerInfo);
+			if (!mixer.isLineSupported(lineInfo) || isSharedMixer(mixer)) {
+				continue;
+			}
+			if (mixerInfo.getName().equals(name)) {
+				return mixer;
+			}
+			if (fallback == null) {
+				fallback = mixer;
+			}
+		}
+		return fallback;
+	}
+	
+	private static boolean supportsDefault(Line.Info lineInfo) {
+		if (!(lineInfo instanceof DataLine.Info dataLineInfo) || !dataLineInfo.getLineClass().isAssignableFrom(SourceDataLine.class) || dataLineInfo.getFormats().length == 0) {
+			return false;
+		}
+		final SourceDataLine line = openDefaultLine(dataLineInfo.getFormats()[0]);
+		if (line == null) {
+			return false;
+		}
+		line.close();
+		return true;
 	}
 }
 
